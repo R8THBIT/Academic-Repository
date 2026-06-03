@@ -148,3 +148,50 @@ AUTHENTICATION_BACKENDS = [
 
 AXES_FAILURE_LIMIT = 5                      
 AXES_COOLOFF_TIME = 1
+AXES_RESET_ON_SUCCESS = True                
+AXES_LOCKOUT_PARAMETERS = ['username', 'ip_address']
+AXES_ENABLED = True
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.ScopedRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'downloads': '10/day',  
+    },
+}
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'security_file': {
+            'level': 'INFO',
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': os.path.join(BASE_DIR, 'security_audit.log'),
+            'maxBytes': 1024 * 1024 * 5, 
+            'backupCount': 3,
+            'formatter': 'verbose',
+        },
+    },
+    'loggers': {
+        'security': {
+            'handlers': ['security_file'],
+            'level': 'INFO',
+            'propagate': True,
+        },
+    },
+}
+
+# --- THIS IS THE FIX FOR YOUR 404 ERROR ---
+LOGIN_REDIRECT_URL = '/'
+LOGIN_URL = 'repository:login'
