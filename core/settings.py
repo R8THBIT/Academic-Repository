@@ -2,6 +2,7 @@ import environ
 import os
 from pathlib import Path
 import mimetypes
+import dj_database_url
 
 mimetypes.add_type("text/css", ".css", True)
 
@@ -16,7 +17,11 @@ SECRET_KEY = env('SECRET_KEY', default='unsafe-dummy-key-change-in-production')
 
 DEBUG = env('DEBUG')
 
+# --- RENDER DEPLOYMENT: ALLOWED HOSTS ---
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['*', '127.0.0.1', 'localhost'])
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -38,6 +43,7 @@ INSTALLED_APPS = [
 
 USE_CLOUDINARY = env.bool('USE_CLOUDINARY', default=False)
 
+# --- RENDER DEPLOYMENT: WHITENOISE STATIC STORAGE ---
 if USE_CLOUDINARY:
     cloudinary_url = env('CLOUDINARY_URL', default='')
     if cloudinary_url:
@@ -52,7 +58,7 @@ if USE_CLOUDINARY:
             "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
         },
         "staticfiles": {
-            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
         },
     }
 else:
@@ -61,17 +67,17 @@ else:
             "BACKEND": "django.core.files.storage.FileSystemStorage",
         },
         "staticfiles": {
-            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
         },
     }
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
-
+# --- RENDER DEPLOYMENT: WHITENOISE MIDDLEWARE ---
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware', # <-- Added for static files
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -100,9 +106,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
+# --- RENDER DEPLOYMENT: POSTGRESQL POOLING ---
 DATABASES = {
     'default': env.db('DATABASE_URL', default=f'sqlite:///{BASE_DIR / "db.sqlite3"}')
 }
+# Add connection pooling for production stability
+DATABASES['default']['CONN_MAX_AGE'] = 600
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -138,50 +147,4 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 AXES_FAILURE_LIMIT = 5                      
-AXES_COOLOFF_TIME = 1                      
-AXES_RESET_ON_SUCCESS = True                
-AXES_LOCKOUT_PARAMETERS = ['username', 'ip_address']
-AXES_ENABLED = True
-
-REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
-    ),
-    'DEFAULT_THROTTLE_CLASSES': [
-        'rest_framework.throttling.ScopedRateThrottle',
-    ],
-    'DEFAULT_THROTTLE_RATES': {
-        'downloads': '10/day',  
-    },
-}
-
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'verbose': {
-            'format': '{levelname} {asctime} {module} {message}',
-            'style': '{',
-        },
-    },
-    'handlers': {
-        'security_file': {
-            'level': 'INFO',
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': os.path.join(BASE_DIR, 'security_audit.log'),
-            'maxBytes': 1024 * 1024 * 5, 
-            'backupCount': 3,
-            'formatter': 'verbose',
-        },
-    },
-    'loggers': {
-        'security': {
-            'handlers': ['security_file'],
-            'level': 'INFO',
-            'propagate': True,
-        },
-    },
-}
-
-LOGIN_REDIRECT_URL = '/'
-LOGIN_URL = 'repository:login'
+AXES_COOLOFF_TIME = 1
