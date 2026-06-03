@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publish New Research Manuscript</title>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --brand-primary: #2563eb;
+            --brand-hover: #1d4ed8;
+            --border-color: #e2e8f0;
+            --accent-success: #10b981;
+            --accent-success-hover: #059669;
+            --accent-danger: #ef4444;
+            --accent-danger-hover: #dc2626;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        /* Top Navigation Header Bar */
+        .navbar {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.025em;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        /* Form Card Layout */
+        .form-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            padding: 36px;
+        }
+
+        .form-card h1 {
+            margin: 0 0 6px 0;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+
+        .form-card p {
+            margin: 0 0 32px 0;
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        /* Form Element Controls */
+        .form-group {
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        input[type="text"], 
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.15s ease;
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus, 
+        textarea:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Custom File Input Container */
+        .file-drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background-color: #fafafa;
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+
+        .file-drop-zone:hover {
+            border-color: var(--brand-primary);
+        }
+
+        /* Dynamic Co-Author Entry Section */
+        .coauthor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .coauthor-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Interactive Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-primary { background-color: var(--brand-primary); color: white; }
+        .btn-primary:hover { background-color: var(--brand-hover); }
+
+        .btn-success { background-color: var(--accent-success); color: white; width: 100%; padding: 14px; font-size: 16px; margin-top: 12px; }
+        .btn-success:hover { background-color: var(--accent-success-hover); }
+
+        .btn-secondary { background-color: #f1f5f9; color: #475569; border: 1px solid var(--border-color); }
+        .btn-secondary:hover { background-color: #e2e8f0; }
+
+        .btn-icon-danger { background-color: #fee2e2; color: #ef4444; padding: 0 16px; border-radius: 8px; font-size: 16px; font-weight: bold; }
+        .btn-icon-danger:hover { background-color: #fca5a5; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span>📝</span> Manuscript Ingest Console
+        </div>
+        <div>
+            <a href="/" class="btn btn-secondary">&larr; Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-card">
+            <h1>Publish Portfolio Asset</h1>
+            <p>Upload files, complete abstracts, and assign co-author structural matrices to the immutable index.</p>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="title">Manuscript / Paper Title</label>
+                    <input type="text" id="title" name="title" placeholder="e.g., Quantum Cryptography & Decentralized Ledger Architectures" required autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label for="abstract">Abstract Summary</label>
+                    <textarea id="abstract" name="abstract" placeholder="Provide a comprehensive condensed summary of the research methodology, evaluations, and final dataset findings..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="file">Document Asset (PDF / Dataset)</label>
+                    <div class="file-drop-zone" onclick="document.getElementById('file').click();">
+                        <span style="font-size: 24px; display: block; margin-bottom: 4px;">📂</span>
+                        <span id="file-label-text" style="font-size: 14px; font-weight: 500; color: var(--text-secondary);">
+                            Click to browse local files
+                        </span>
+                        <input type="file" id="file" name="file" style="display: none;" onchange="updateFileLabel(this)">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="visibility">Visibility</label>
+                    <select id="visibility" name="visibility">
+                        <option value="public">Public</option>
+                        <option value="reviewer">Reviewer only</option>
+                        <option value="private" selected>Private</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="allow_download">Allow Download</label>
+                    <label style="font-weight: normal; font-size: 14px; color: #475569;"><input type="checkbox" id="allow_download" name="allow_download" checked> Users may download this file</label>
+                </div>
+
+                <div style="margin-top: 32px; margin-bottom: 32px;">
+                    <div class="coauthor-header">
+                        <label>Inline Co-Authors Matrix</label>
+                        <button type="button" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="addCoAuthorRow()">
+                            ➕ Add Contributor
+                        </button>
+                    </div>
+                    
+                    <div id="coauthor-container">
+                        </div>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    Publish to Repository
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function updateFileLabel(input) {
+            const label = document.getElementById('file-label-text');
+            if (input.files && input.files.length > 0) {
+                label.innerText = `Selected File: ${input.files[0].name}`;
+                label.style.color = "var(--brand-primary)";
+            } else {
+                label.innerText = "Click to browse local files";
+                label.style.color = "var(--text-secondary)";
+            }
+        }
+
+        function addCoAuthorRow() {
+            const container = document.getElementById('coauthor-container');
+            
+            const row = document.createElement('div');
+            row.className = 'coauthor-row';
+            
+            row.innerHTML = `
+                <input type="text" name="co_author_names[]" placeholder="Full Scholar Name (e.g., Dr. Aris Thorne)" required>
+                <button type="button" class="btn btn-icon-danger" onclick="this.parentElement.remove()">✕</button>
+            `;
+            
+            container.appendChild(row);
+            row.querySelector('input').focus();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            addCoAuthorRow();
+        });
+    </script>
+
+</body>
+</html>

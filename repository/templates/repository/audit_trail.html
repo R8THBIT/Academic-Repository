@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Trail - Secure Academic Repository</title>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --brand-primary: #2563eb;
+            --brand-hover: #1d4ed8;
+            --border-color: #e2e8f0;
+            --accent-danger: #ef4444;
+            --accent-success: #10b981;
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+        .navbar {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .navbar-brand {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.025em;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+        .card {
+            background-color: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+        .card h1 {
+            margin-top: 0;
+            margin-bottom: 16px;
+            font-size: 28px;
+            font-weight: 800;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-family: inherit;
+            color: white;
+            background-color: var(--brand-primary);
+        }
+        .btn:hover {
+            background-color: var(--brand-hover);
+        }
+        .audit-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        .audit-table th,
+        .audit-table td {
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+            vertical-align: top;
+        }
+        .audit-table th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        .status-success {
+            color: #16a34a;
+            font-weight: 700;
+        }
+        .status-failed {
+            color: #b91c1c;
+            font-weight: 700;
+        }
+        .small-text {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">Academic Portfolio Matrix</div>
+        <a href="{% url 'repository:dashboard' %}" class="btn">← Back to Dashboard</a>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h1>Audit Trail</h1>
+            <p class="small-text">Only superuser administrators can view this audit history.</p>
+
+            {% if audit_entries %}
+                <table class="audit-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Object</th>
+                            <th>Success</th>
+                            <th>IP Address</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in audit_entries %}
+                            <tr>
+                                <td>{{ entry.timestamp }}</td>
+                                <td>
+                                    {% if entry.user %}
+                                        {{ entry.user.username }}
+                                    {% else %}
+                                        anonymous
+                                    {% endif %}
+                                </td>
+                                <td>{{ entry.action }}</td>
+                                <td>
+                                    {% if entry.object_type and entry.object_id %}
+                                        {{ entry.object_type }}:{{ entry.object_id }}
+                                    {% else %}
+                                        global
+                                    {% endif %}
+                                </td>
+                                <td class="{% if entry.success %}status-success{% else %}status-failed{% endif %}">
+                                    {{ entry.success|yesno:'Yes,No' }}
+                                </td>
+                                <td>{{ entry.ip_address }}</td>
+                                <td>{{ entry.description }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No audit records are available yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

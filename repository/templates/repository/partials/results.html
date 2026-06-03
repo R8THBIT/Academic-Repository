@@ -1,0 +1,71 @@
+{% if recent_papers %}
+    <div style="display: grid; gap: 24px; margin-top: 24px;">
+        {% for paper in recent_papers %}
+            
+            <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column;">
+                
+                <h2 style="margin: 0 0 16px 0; font-size: 26px; font-weight: 700; color: #0f172a;">
+                    {{ paper.title }}
+                </h2>
+                
+                <div style="margin-bottom: 20px; font-size: 15px; color: #475569;">
+                    <div style="margin-bottom: 6px;">
+                        <strong>Lead Author:</strong> {{ paper.owner.user.username }}
+                    </div>
+                    {% if paper.co_authors.all %}
+                    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+                        <strong>Co-Authors:</strong> 
+                        {% for coauthor in paper.co_authors.all %}
+                            <span style="background: #e0e7ff; color: #3730a3; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 600;">{{ coauthor.name }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 0 0 20px 0;">
+                
+                <h4 style="margin: 0 0 12px 0; font-size: 13px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 0.05em;">
+                    Abstract Summary
+                </h4>
+                <p style="margin: 0 0 24px 0; font-size: 16px; color: #0f172a; line-height: 1.6;">
+                    {{ paper.abstract }}
+                </p>
+                
+                <hr style="border: none; border-top: 1px solid #e2e8f0; margin: auto 0 20px 0;">
+                
+                <div style="display: flex; gap: 12px;">
+                    
+                    {% if request.user == paper.owner.user or request.user.is_staff %}
+                        <a href="{% url 'repository:edit_paper' paper.pk %}" style="background-color: #f8fafc; color: #475569; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; border: 1px solid #cbd5e1; display: inline-flex; align-items: center; justify-content: center;">
+                            ✏️ Edit
+                        </a>
+                    {% endif %}
+                    
+                    {% if paper.file %}
+                        {% if request.user.is_staff or request.user == paper.owner.user or is_reviewer or paper.allow_download and request.user.is_authenticated %}
+                            <a href="{% url 'repository:download_paper' paper.pk %}" style="flex: 1; background-color: #2563eb; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 0.2s;">
+                                📥 Download Document Asset
+                            </a>
+                        {% else %}
+                            <span style="flex: 1; background-color: #f1f5f9; color: #64748b; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                                🔒 Document restricted
+                            </span>
+                        {% endif %}
+                    {% else %}
+                        <span style="flex: 1; background-color: #f1f5f9; color: #94a3b8; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: not-allowed;">
+                            📄 No Document Uploaded
+                        </span>
+                    {% endif %}
+                                        
+                </div>
+            </div>
+            
+        {% endfor %}
+    </div>
+{% else %}
+    <div style="text-align: center; padding: 40px 24px; margin-top: 24px; border: 2px dashed #cbd5e1; border-radius: 12px;">
+        <span style="font-size: 32px; display: block; margin-bottom: 12px;">📭</span>
+        <h3 style="margin: 0 0 8px 0; color: #0f172a;">No Records Found</h3>
+        <p style="margin: 0; color: #475569; font-size: 14px;">Try adjusting your search keywords.</p>
+    </div>
+{% endif %}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Docs</title>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; }
+        .wrap { max-width: 900px; margin: 40px auto; padding: 0 24px; }
+        .card { background: #111827; border: 1px solid #334155; border-radius: 12px; padding: 28px; box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
+        table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+        th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #334155; vertical-align: top; }
+        th { color: #93c5fd; text-transform: uppercase; font-size: 12px; letter-spacing: 0.05em; }
+        code { background: #1f2937; padding: 2px 6px; border-radius: 6px; }
+        a { color: #93c5fd; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <h1 style="margin-top: 0;">REST API Documentation</h1>
+            <p>JWT authentication is used for API access. Obtain a token, then send it as an <code>Authorization: Bearer ...</code> header.</p>
+            <p>Each access token includes a <code>role</code> claim: <code>basic</code> or <code>reviewer</code>. Reviewer tokens unlock protected paper content and bulk update operations.</p>
+            <p>Interactive OpenAPI docs are also available at <a href="/api/docs/redoc/">/api/docs/redoc/</a>.</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for endpoint in endpoints %}
+                        <tr>
+                            <td><code>{{ endpoint.method }}</code></td>
+                            <td><code>{{ endpoint.path }}</code></td>
+                            <td>{{ endpoint.description }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <p style="margin-top: 18px;">Back to <a href="{% url 'repository:dashboard' %}">dashboard</a>.</p>
+        </div>
+    </div>
+</body>
+</html>

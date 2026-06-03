@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Academic Portfolio Hub</title>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --brand-primary: #2563eb;
+            --brand-hover: #1d4ed8;
+            --border-color: #e2e8f0;
+            --accent-danger: #ef4444;
+            --accent-danger-hover: #dc2626;
+            --accent-success: #10b981;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        /* Top Navigation Header */
+        .navbar {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.025em;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .role-badge {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .role-anonymous { background-color: #fee2e2; color: #991b1b; }
+        .role-faculty { background-color: #dbeafe; color: #1e40af; }
+        .role-reviewer { background-color: #d1fae5; color: #065f46; }
+
+        /* Main Shell Layout */
+        .container {
+            max-width: 1050px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        /* Unified Card Styles */
+        .card {
+            background-color: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        /* Locked State Presentation */
+        .locked-hero {
+            text-align: center;
+            padding: 48px 24px;
+        }
+
+        .lock-icon-shield {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .card h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-bottom: 24px;
+        }
+
+        /* Buttons & Forms Configuration */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background-color: var(--brand-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--brand-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--accent-danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--accent-danger-hover);
+        }
+
+        /* Interactive Search Dashboard Components */
+        .search-controls-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .dashboard-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-title-group h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span>🏫</span> Academic Portfolio Matrix
+        </div>
+        <div class="user-menu">
+            {% if request.user.is_authenticated %}
+                <span class="role-badge {% if is_reviewer %}role-reviewer{% else %}role-faculty{% endif %}">
+                    Role: {% if is_reviewer %}Reviewer Clearances{% else %}Faculty Profile{% endif %}
+                </span>
+                <span style="font-weight: 600; color: var(--text-secondary);">{{ request.user.username }}</span>
+                <form method="POST" action="{% url 'repository:logout' %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Sign Out</button>
+                </form>
+            {% else %}
+                <span class="role-badge role-anonymous">Role: Public Guest</span>
+                <a href="{% url 'repository:login' %}" class="btn btn-primary">Secure Staff Sign In</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        {% if not request.user.is_authenticated %}
+            <div class="card locked-hero">
+                <span class="lock-icon-shield">🔒</span>
+                <h2>Authentication Mandatory</h2>
+                <p>Please connect via the secure authorization gateway to explore internal portfolio abstract indexes, assets, and co-author search matrix models.</p>
+                <a href="{% url 'repository:login' %}" class="btn btn-primary" style="padding: 12px 28px; font-size: 15px;">
+                    Access Security Node Login
+                </a>
+            </div>
+        {% else %}
+            <div class="dashboard-header-flex">
+                <div class="dashboard-title-group">
+                    <h1>📁 My Portfolio</h1>
+                    <p style="margin: 4px 0 0 0;">Manage your academic publications, datasets, and credentials.</p>
+                    <p style="margin: 8px 0 0 0; color: var(--text-secondary); font-size: 14px;">
+                        Department: {{ profile.department|default:'Unassigned' }} · Role: {{ role|title }}
+                    </p>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <a href="{% url 'repository:global_repository' %}" class="btn btn-primary" style="background-color: #7c3aed; padding: 10px 18px;">
+                        🔍 Explore Repository
+                    </a>
+                </div>
+            </div>
+
+            <div class="card" style="padding: 24px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;">
+                    <div style="padding: 16px; border: 1px solid var(--border-color); border-radius: 10px; background: #f8fafc;">
+                        <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary);">Papers</div>
+                        <div style="font-size: 28px; font-weight: 800; margin-top: 6px;">{{ counts.papers|default:0 }}</div>
+                    </div>
+                    <div style="padding: 16px; border: 1px solid var(--border-color); border-radius: 10px; background: #f8fafc;">
+                        <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary);">Datasets</div>
+                        <div style="font-size: 28px; font-weight: 800; margin-top: 6px;">{{ counts.datasets|default:0 }}</div>
+                    </div>
+                    <div style="padding: 16px; border: 1px solid var(--border-color); border-radius: 10px; background: #f8fafc;">
+                        <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary);">Credentials</div>
+                        <div style="font-size: 28px; font-weight: 800; margin-top: 6px;">{{ counts.credentials|default:0 }}</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px;">
+                    <a href="{% url 'repository:add_paper' %}" class="btn btn-primary" style="background-color: var(--accent-success);">➕ Add Paper</a>
+                    <a href="{% url 'repository:add_dataset' %}" class="btn btn-primary">📦 Add Dataset</a>
+                    <a href="{% url 'repository:add_credential' %}" class="btn btn-primary">🎓 Add Credential</a>
+                    <a href="{% url 'repository:profile_settings' %}" class="btn btn-primary" style="background-color: #0f766e;">⚙️ Profile Settings</a>
+                    {% if request.user.is_superuser %}
+                        <a href="{% url 'repository:audit_trail' %}" class="btn btn-primary" style="background-color: #1f2937;">🛡️ Audit Trail</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card" style="padding: 24px;">
+                <h3 style="margin: 0 0 6px 0; font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">
+                    Search Publications Index
+                </h3>
+                
+                <form hx-get="{% url 'repository:dashboard' %}" 
+                    hx-target="#live-search-target" 
+                    hx-trigger="submit, load" 
+                    class="search-controls-grid" 
+                    onsubmit="return false;">
+                    
+                    <input type="text" 
+                        name="search_query" 
+                        class="search-input"
+                        placeholder="Enter keywords, titles, or author names...">
+                        
+                    <button type="submit" class="btn btn-primary" style="padding: 0 24px;">
+                        Search
+                    </button>
+                </form>
+            </div>
+
+            <div id="live-search-target">
+            </div>
+
+            {% if recent_papers %}
+                <div class="card">
+                    <h3 style="margin-top: 0;">📄 Recent Papers</h3>
+                    <div style="display: grid; gap: 12px;">
+                        {% for paper in recent_papers %}
+                        <div style="border: 1px solid var(--border-color); border-radius: 10px; padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; align-items: center;">
+                            <div style="flex-grow: 1;">
+                                <strong>{{ paper.title }}</strong><br>
+                                <span style="color: var(--text-secondary); font-size: 13px;">{{ paper.abstract|truncatewords:20 }}</span>
+                            </div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                {% if paper.file %}
+                                    <a href="{% url 'repository:download_paper' paper.pk %}" class="btn btn-primary">📥 Download</a>
+                                {% endif %}
+                                <a href="{% url 'repository:edit_paper' paper.pk %}" class="btn btn-primary" style="background: #f3f4f6; color: #334155;">Edit</a>
+                                <a href="{% url 'repository:delete_paper' paper.pk %}" class="btn btn-danger" style="background: #fca5a5; color: #7f1d1d; padding: 8px 12px;">Delete</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if recent_datasets %}
+                <div class="card">
+                    <h3 style="margin-top: 0;">Recent Datasets</h3>
+                    <div style="display: grid; gap: 12px;">
+                        {% for item in recent_datasets %}
+                            {% with dataset=item.obj %}
+                            <div style="border: 1px solid var(--border-color); border-radius: 10px; padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; align-items: center;">
+                                <div>
+                                    <strong>{{ dataset.title }}</strong><br>
+                                    <span style="color: var(--text-secondary); font-size: 13px;">Owner: {{ dataset.owner.user.username }}</span>
+                                </div>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    {% if item.can_download and dataset.data_file %}
+                                        <a href="{% url 'repository:download_dataset' dataset.pk %}" class="btn btn-primary">Download</a>
+                                    {% endif %}
+                                    {% if request.user.is_staff or dataset.owner.user == request.user %}
+                                        <a href="{% url 'repository:edit_dataset' dataset.pk %}" class="btn btn-primary" style="background: #f3f4f6; color: #334155;">Edit</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endwith %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if recent_credentials %}
+                <div class="card">
+                    <h3 style="margin-top: 0;">Recent Credentials</h3>
+                    <div style="display: grid; gap: 12px;">
+                        {% for item in recent_credentials %}
+                            {% with credential=item.obj %}
+                            <div style="border: 1px solid var(--border-color); border-radius: 10px; padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; align-items: center;">
+                                <div>
+                                    <strong>{{ credential.title }}</strong><br>
+                                    <span style="color: var(--text-secondary); font-size: 13px;">Issuer: {{ credential.issuer|default:'N/A' }}</span>
+                                </div>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    {% if item.can_download and credential.credential_file %}
+                                        <a href="{% url 'repository:download_credential' credential.pk %}" class="btn btn-primary">Download</a>
+                                    {% endif %}
+                                    {% if request.user.is_staff or credential.owner.user == request.user %}
+                                        <a href="{% url 'repository:edit_credential' credential.pk %}" class="btn btn-primary" style="background: #f3f4f6; color: #334155;">Edit</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endwith %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

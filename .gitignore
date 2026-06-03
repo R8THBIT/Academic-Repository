@@ -1,0 +1,21 @@
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Python caching
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django local configurations / databases
+db.sqlite3
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Sensitive Environment variables (if you use a .env file)
+.env

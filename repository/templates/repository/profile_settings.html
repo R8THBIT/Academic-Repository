@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Settings</title>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; }
+        .wrap { max-width: 700px; margin: 40px auto; padding: 0 24px; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .field { margin-bottom: 18px; }
+        label { display: block; font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.03em; }
+        input { width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; border: none; cursor: pointer; }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-secondary { background: #f1f5f9; color: #334155; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <h1 style="margin-top: 0;">Profile Settings</h1>
+            <p style="color: #475569;">Update the account profile that powers the repository access rules.</p>
+
+            <form method="post">
+                {% csrf_token %}
+                {% if not is_staff %}
+                    <p style="font-size: 14px; color: #334155; margin-bottom: 18px;">Reviewer approvals are managed by administrators. You can update your contact details and department here.</p>
+                {% endif %}
+                {% for field in form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">{{ field.help_text }}</div>
+                        {% endif %}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+
+                <div style="display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap;">
+                    <button type="submit" class="btn btn-primary">Save Profile</button>
+                    <a href="{% url 'repository:dashboard' %}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

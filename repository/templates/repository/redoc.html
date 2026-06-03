@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Academic API Docs</title>
+    <style>
+        body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #0f172a; color: #f8fafc; }
+        .header { padding: 24px; background: #111827; box-shadow: 0 4px 16px rgba(0,0,0,0.35); }
+        .header h1 { margin: 0; font-size: 28px; }
+        .header p { margin: 8px 0 0; color: #94a3b8; max-width: 720px; }
+        .header a { color: #38bdf8; text-decoration: none; }
+        .note { margin-top: 16px; background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; color: #cbd5e1; }
+        .note code { background: #0f172a; padding: 2px 5px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Secure Academic Repository API</h1>
+        <p>Interactive OpenAPI documentation for the repository backend. Use bearer JWT tokens for protected write operations and reviewer-only flows.</p>
+        <div class="note">
+            <strong>Schema URL:</strong> <code>{{ schema_url }}</code><br>
+            To authenticate API requests, obtain a token at <code>/api/token/</code> and send <code>Authorization: Bearer &lt;access_token&gt;</code>.
+        </div>
+    </div>
+    <redoc spec-url="{{ schema_url }}"></redoc>
+    <script src="https://cdn.jsdelivr.net/npm/redoc@next/bundles/redoc.standalone.js"></script>
+</body>
+</html>
